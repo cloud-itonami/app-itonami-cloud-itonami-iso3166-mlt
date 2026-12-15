@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-mlt
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.maltapublicprocuremententry.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-mlt")
+  (:iri-base "https://itonami.cloud/ns/malta-public-procurement-entry#")
+
+  (class :malta-public-procurement-entry/IncorporatedOperator
+    (:extends [:kotoba/Resource])
+    (:implements [:malta-public-procurement-entry/DomainGovernedArtifact])
+    (:primary-key :malta-public-procurement-entry/entityId)
+    (:required [:malta-public-procurement-entry/entityId :malta-public-procurement-entry/legalName :malta-public-procurement-entry/mbrRegistrationNumber :malta-public-procurement-entry/incorporationDate :malta-public-procurement-entry/vatRegistered :malta-public-procurement-entry/taxGoodStanding])
+    (:invariant "IncorporatedOperator.taxGoodStanding must be true and mbrRegistrationNumber must be non-empty before any TenderRecord participation is permi")
+    (:meaning "Enforces that only operators with valid MBR registration and tax good standing may participate in public tenders."))
+
+  (class :malta-public-procurement-entry/ProcurementPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:malta-public-procurement-entry/DomainGovernedArtifact])
+    (:primary-key :malta-public-procurement-entry/phaseId)
+    (:required [:malta-public-procurement-entry/phaseId :malta-public-procurement-entry/phaseCode :malta-public-procurement-entry/phaseLabel :malta-public-procurement-entry/minimumNoticeDays :malta-public-procurement-entry/isGatePhase :malta-public-procurement-entry/tenderId :malta-public-procurement-entry/decisionId])
+    (:invariant "A TenderRecord cannot advance past a phase where ProcurementPhase.isGatePhase is true unless the elapsed time since noticePublicationDate me")
+    (:meaning "Guards the minimum-tender-notice-period gate defined in Regulation 116(3) of the Public Procurement Regulations."))
+
+  (class :malta-public-procurement-entry/TenderRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:malta-public-procurement-entry/DomainGovernedArtifact])
+    (:primary-key :malta-public-procurement-entry/tenderId)
+    (:required [:malta-public-procurement-entry/tenderId :malta-public-procurement-entry/tenderTitle :malta-public-procurement-entry/contractingAuthority :malta-public-procurement-entry/noticePublicationDate :malta-public-procurement-entry/submissionDeadline :malta-public-procurement-entry/estimatedValueEur :malta-public-procurement-entry/currentPhase :malta-public-procurement-entry/entityId])
+    (:invariant "Every ComplianceObligation must have a non-empty legalBasis that resolves to an existing StatuteCatalogEntry.statuteReference.")
+    (:meaning "Ensures every ComplianceObligation is traceable to at least one StatuteCatalogEntry."))
+
+  (class :malta-public-procurement-entry/ComplianceObligation
+    (:extends [:kotoba/Resource])
+    (:implements [:malta-public-procurement-entry/DomainGovernedArtifact])
+    (:primary-key :malta-public-procurement-entry/obligationId)
+    (:required [:malta-public-procurement-entry/obligationId :malta-public-procurement-entry/legalBasis :malta-public-procurement-entry/obligationDescription :malta-public-procurement-entry/isMandatory :malta-public-procurement-entry/deadline :malta-public-procurement-entry/phaseId :malta-public-procurement-entry/catalogEntryId])
+    (:invariant "GovernanceDecision.decidedAt must be a timestamp and no GovernanceDecision may be deleted or modified after recording.")
+    (:meaning "Maintains an immutable audit ledger of all governance decisions for public-spend transparency."))
+
+  (class :malta-public-procurement-entry/StatuteCatalogEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:malta-public-procurement-entry/DomainGovernedArtifact])
+    (:primary-key :malta-public-procurement-entry/catalogEntryId)
+    (:required [:malta-public-procurement-entry/catalogEntryId :malta-public-procurement-entry/statuteReference :malta-public-procurement-entry/statuteTitle :malta-public-procurement-entry/effectiveDate :malta-public-procurement-entry/isAmended])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A catalogued entry in the statute reference database, mapping Maltese legislation to its practical implications for market entry."))
+
+  (class :malta-public-procurement-entry/GovernanceDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:malta-public-procurement-entry/DomainGovernedArtifact])
+    (:primary-key :malta-public-procurement-entry/decisionId)
+    (:required [:malta-public-procurement-entry/decisionId :malta-public-procurement-entry/decisionType :malta-public-procurement-entry/outcome :malta-public-procurement-entry/rationale :malta-public-procurement-entry/decidedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A decision record produced by the market-entry compliance governor, documenting go/no-go assessments and phase transitions."))
+
+  (relation :malta-public-procurement-entry/operatorTenderParticipation
+    (:from :malta-public-procurement-entry/IncorporatedOperator)
+    (:to :malta-public-procurement-entry/TenderRecord)
+    (:foreign-key :malta-public-procurement-entry/entityId))
+
+  (relation :malta-public-procurement-entry/tenderPhaseMapping
+    (:from :malta-public-procurement-entry/TenderRecord)
+    (:to :malta-public-procurement-entry/ProcurementPhase)
+    (:foreign-key :malta-public-procurement-entry/tenderId))
+
+  (relation :malta-public-procurement-entry/phaseObligationBinding
+    (:from :malta-public-procurement-entry/ProcurementPhase)
+    (:to :malta-public-procurement-entry/ComplianceObligation)
+    (:foreign-key :malta-public-procurement-entry/phaseId))
+
+  (relation :malta-public-procurement-entry/statuteObligationSource
+    (:from :malta-public-procurement-entry/StatuteCatalogEntry)
+    (:to :malta-public-procurement-entry/ComplianceObligation)
+    (:foreign-key :malta-public-procurement-entry/catalogEntryId))
+
+  (relation :malta-public-procurement-entry/governanceDecisionTarget
+    (:from :malta-public-procurement-entry/GovernanceDecision)
+    (:to :malta-public-procurement-entry/ProcurementPhase)
+    (:foreign-key :malta-public-procurement-entry/decisionId))
+
+  (action :malta-public-procurement-entry/register-operator-eligibility
+    (:target :malta-public-procurement-entry/IncorporatedOperator)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Validates and records an operator's eligibility for public-procurement participation based on MBR registration and tax standing."))
+
+  (action :malta-public-procurement-entry/advance-tender-phase
+    (:target :malta-public-procurement-entry/TenderRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions a tender record to its next procurement phase, enforcing the minimum-notice-period gate per Regulation 116(3)."))
+
+  (action :malta-public-procurement-entry/clear-compliance-obligation
+    (:target :malta-public-procurement-entry/ComplianceObligation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a compliance obligation as fulfilled and records the evidence of clearance."))
+
+  (action :malta-public-procurement-entry/record-governance-decision
+    (:target :malta-public-procurement-entry/GovernanceDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Logs a governance decision with outcome and rationale for a phase gate or obligation clearance."))
+
+  (action :malta-public-procurement-entry/catalog-statute-entry
+    (:target :malta-public-procurement-entry/StatuteCatalogEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Adds or updates a statute catalog entry with its legal reference, effective date, and amendment status."))
+
+)
