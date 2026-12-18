@@ -1,9 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { TenderRecord } from './TenderRecord.js';
-import type { ComplianceObligation } from './ComplianceObligation.js';
-import type { GovernanceDecision } from './GovernanceDecision.js';
+import type { Iso3166MltSchemeEntry } from './Iso3166MltSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,41 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ProcurementPhase {
+export namespace Iso3166MltReceipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'decisionId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isGatePhase'
-    | 'minimumNoticeDays'
-    | 'phaseCode'
-    | 'phaseId'
-    | 'phaseLabel'
-    | 'tenderId'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly governingDecision: $SingleLinkAccessor<GovernanceDecision>;
-    readonly mappedPhase: $SingleLinkAccessor<TenderRecord>;
-    readonly obligations: ComplianceObligation.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166MltSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DecisionId'
+     *   display name: 'CreatedAt'
      */
-    readonly decisionId: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -73,39 +70,39 @@ export namespace ProcurementPhase {
     /**
      *   property status: active
      *
-     *   display name: 'IsGatePhase'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isGatePhase: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MinimumNoticeDays'
+     *   display name: 'ReceiptId'
      */
-    readonly minimumNoticeDays: $PropType['integer'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'PhaseCode'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly phaseCode: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PhaseId'
+     *   display name: 'RootCid'
      */
-    readonly phaseId: $PropType['string'];
+    readonly rootCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PhaseLabel'
+     *   display name: 'SchemeEntryId'
      */
-    readonly phaseLabel: $PropType['string'] | undefined;
+    readonly schemeEntryId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TenderId'
+     *   display name: 'StorageBackend'
      */
-    readonly tenderId: $PropType['string'] | undefined;
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -118,38 +115,44 @@ export namespace ProcurementPhase {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ProcurementPhase, ProcurementPhase.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166MltReceipt, Iso3166MltReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ProcurementPhase.Props = keyof ProcurementPhase.Props,
-  > = $Osdk.Instance<ProcurementPhase, OPTIONS, K>;
+    K extends keyof Iso3166MltReceipt.Props = keyof Iso3166MltReceipt.Props,
+  > = $Osdk.Instance<Iso3166MltReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ProcurementPhase.Props = keyof ProcurementPhase.Props,
+    K extends keyof Iso3166MltReceipt.Props = keyof Iso3166MltReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ProcurementPhase extends $ObjectTypeDefinition {
+export interface Iso3166MltReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ProcurementPhase';
-  primaryKeyApiName: 'phaseId';
+  apiName: 'Iso3166MltReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ProcurementPhase.ObjectSet;
-    props: ProcurementPhase.Props;
-    linksType: ProcurementPhase.Links;
-    strictProps: ProcurementPhase.StrictProps;
-    requiredProps: 'phaseId';
-    apiName: 'ProcurementPhase';
-    description: 'A discrete phase in the public-procurement lifecycle as defined by the Public Procurement Regulations, tracked through the ePPS portal.';
-    displayName: 'Procurement Phase';
+    objectSet: Iso3166MltReceipt.ObjectSet;
+    props: Iso3166MltReceipt.Props;
+    linksType: Iso3166MltReceipt.Links;
+    strictProps: Iso3166MltReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166MltReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-MLT.';
+    displayName: 'ISO3166-MLT Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -157,32 +160,30 @@ export interface ProcurementPhase extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingDecision: $ObjectMetadata.Link<GovernanceDecision, false>;
-      mappedPhase: $ObjectMetadata.Link<TenderRecord, false>;
-      obligations: $ObjectMetadata.Link<ComplianceObligation, true>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166MltSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'phaseId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DecisionId'
-       */
-      decisionId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,39 +205,39 @@ export interface ProcurementPhase extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsGatePhase'
+       *   display name: 'OntologyVerificationState'
        */
-      isGatePhase: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MinimumNoticeDays'
+       *   display name: 'ReceiptId'
        */
-      minimumNoticeDays: $PropertyDef<'integer', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PhaseCode'
+       *   display name: 'RepositoryAnchorId'
        */
-      phaseCode: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PhaseId'
+       *   display name: 'RootCid'
        */
-      phaseId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PhaseLabel'
+       *   display name: 'SchemeEntryId'
        */
-      phaseLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TenderId'
+       *   display name: 'StorageBackend'
        */
-      tenderId: $PropertyDef<'string', 'nullable', 'single'>;
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,22 +250,28 @@ export interface ProcurementPhase extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.ProcurementPhase';
+    rid: 'ri.Iso3166MltReceipt';
     status: 'ACTIVE';
-    titleProperty: 'phaseId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ProcurementPhase = {
+export const Iso3166MltReceipt = {
   type: 'object',
-  apiName: 'ProcurementPhase',
+  apiName: 'Iso3166MltReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'phaseId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ProcurementPhase',
+    rid: 'ri.Iso3166MltReceipt',
   },
-} satisfies ProcurementPhase & { internalDoNotUseMetadata: { rid: string } } as ProcurementPhase;
+} satisfies Iso3166MltReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166MltReceipt;
